@@ -1,0 +1,123 @@
+从“快件”导入快件；
+从“cors”导入cors；
+从“@modelcontextprotocol/sdk/s转辙器/指数.导入{Server}；
+从"@modelcontextprotocol/sdk/server/sse.JS"导入{SSEServerTransport}；
+导入{
+需要一个CallToolRequestSchema,
+列表工具请求模式
+}来自“@modelcontextprotocol/sdk/类型.js”；
+
+Const应用程序=表示()；
+应用程序.使用(美国())；
+
+常量MOBILE_UA=
+"Mozilla/5.0 ((iPhone;CPU iPhone OS17_0,如Mac OS X) 果WebKit/605.1.15 ((KHTML,如Gecko) 版本/17.0移动/15E148Safari/604.1) " 没有任何其他功能.；
+
+// 初始化 MCP 服务器
+const mcpServer=新服务器(
+{name："xhs-reader"，版本："1.0.0"}，
+{功能：{工具：{}}}
+);
+
+// 注册工具定义
+mcpServer.setRequestHandler(ListToolsRequestSchema，async()=>{
+返回{
+工具：[
+      {
+名称："read_XHS_note"，
+        描述: "读取小红书笔记的完整文本（标题、正文、作者、热评）并把所有配图直接喂给模型看",
+输入图表：
+          类型: "对象",
+属性：{
+URL：{类型：“字符串”，描述：“”小红书链接(xhslink.com或xiaohongshu.com)"}，
+maxImages：{类型：“数字”，描述：“”最多加载几张图片，默认4张"，默认值：4}
+          },
+必填项：["URL"]，
+        },
+      },
+    ],
+  };
+});
+
+// 处理调用
+mcpServer.setRequestHandler(CallToolRequestSchema，异步(请求)=>{
+如果(请求.params.姓名！=="read_XHS_note"){
+掷回新错误("未知工具")；
+  }
+
+Const{URL，maxImages=4}=请求.params.arguments；
+尝试
+常量res=等待提取(url，{
+标题：{
+"用户代理"：MOBILE_UA，
+接受："text/html，application/xhtml+xml，application/xml；q=0。9，*/*；q=0.8"，
+      },
+    });
+
+Consthtml超文本标记语言等候 res：MOBILE_UA，文本()；
+常量匹配=超文本标记语言。匹配(/window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]*？\})\s*<\/script>/)；
+    如果 (!匹配) 扔 新 错误("未能从小红书页面提取到数据");
+
+康斯坦特=JSON.解析(匹配[1].取代(/undefined/g，"null"))；
+ConstnoteData=state？.notesData？.数据？。notesData||状态？。notesData？。normalNotePreloadData；
+如果(！noteData)掷回新错误("解析笔记内容失败")；
+
+常量图像=(noteData.图像列表||[]).地图((IMG)=>{
+      让 u = IMG.urlDefault || IMG.URL || "";
+U=u.替换(/\\u002F/g，"/")；
+      返回 u.startswith("//") ? "https：" + u : u;
+    }).筛选(布尔型).片(0, maxImages);
+
+    //下载图片base64
+从“快件”导入快件；
+图像.地图{异步}imgurl)=>{
+尝试
+常数resp=等待提取(imgurl，{
+标头：{"用户代理"：MOBILE_UA，Referer："https://www.xiaohongshu.com/"}，
+          });
+如果 (!RESP.确定) 返回 无效的; (!RESP.确定) 返回 无效的;
+ConstmimeType=RESP.页眉.得到("内容类型")||"image/jpeg"；=RESP.页眉.得到("内容类型")||"image/jpeg"；
+康斯布夫=等候 RESP.ArrayBuffer()；=等候 RESP.ArrayBuffer()；
+传回{mimetype，资料：缓冲器.从……起(BUF).函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数函数toString(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){mimetype，资料：缓冲器.从……起(BUF).function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function function 函数toString(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码 function function function function function function function function function function function function function function function function function function function function function function function function函数toString(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码de]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码de] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native codede代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}("base64")}；(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[n}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}("base64")}；(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[n }() { [native code] }() { [native code] }() { [native code] [本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}("base64")}；(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){ative code]}("base64")}；本机代码]}("base64")}；{[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}(){[本机代码]}("base64")}；() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { [native code] }() { ative code] }("base64")}；native code] }("base64")}；
+抓住一个
+          返回 无效的;返回 无效的;返回 无效的;返回 无效的;返回 无效的;返回 无效的;返回 无效的;返回 无效的;
+        }
+      })
+    );
+
+常量title=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；=noteData.标题||"(无标题)"；
+ConstdescdescnoteData.desc||"(无正文)"；.说明||"(无正文)"；.说明||"(无正文)"；.说明||"(无正文)"；.desc||"(无正文)"；.desc||"(无正文)"；.desc||"(无正文)"；.desc||"(无正文)"；
+常量作者=noteData.user？.亲称||"未知作者"；=noteData.user？.亲称||"未知作者"；=noteData.user？.亲称||"未知作者"；=noteData.user？.亲称||“未知作者”；=noteData.user？.昵称||"未知作者"；=noteData.user？.昵称||"未知作者"；=noteData.user？.昵称||"未知作者"；=noteData.user？.昵称||"未知作者"；
+
+Consttext='[小红书笔记]\n标题：${title}\n作者：${author}\n\n正文：\n${desc}'；='[小红书笔记]\n标题：${标题='[小红书笔记]\n标题：${标题='[小红书笔记]\n标题：${title}\n作者：${author}\n\n正文：\n${desc}'；='[小红书笔记]\n标题：${标题='[小红书笔记]\n标题：${标题}\n作者：${author}\n\n正文：\n${desc}'；='[小红书笔记]\n标题：${标题}\n作者：${author}\n\n\n正文：\n$\n${desc}'；
+Constcontent=[{type："text"，text}]；=[{type："text"，text}]；
+
+    // 附带多模态图片
+已经下载的常量
+如果(IMG)内容.push({type："图像"，data:IMG.数据，mimeType:IMG.mimetype})；(IMG)内容.push({type："图像"，data:IMG.数据，mimeType:IMG.mimetype})；
+    }
+
+返回{内容}；{内容}；
+}赶上(err){赶上(err){
+返回{content：[{type："text"，text：'抓取失败：${err.message}'}]，ISERROR:true}；
+  }
+});
+
+//SSE端点维护
+让transport=null；
+
+应用程序.得到("/sse"，异步(req，res)=>{
+运输=新SSEServerTransport("/messages"，res)；
+等待mcpServer.连接(传输)；
+});
+
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+如果(运输){
+等待transport.handlePostMessage(req，res)；
+    }).筛选(布尔型).片(0, maxImages);
+res.status(400).send("会话未启动")；
+  }
+});
+
+ConstPORT=process.Env.PORT||3000；
+应用程序.listen(PORT，()=>console.log('在端口${PORT}上运行的MCP SSE服务器'))；
